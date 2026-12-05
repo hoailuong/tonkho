@@ -488,7 +488,7 @@ body .updb{bottom:calc(var(--nbh) + 12px)}body .tst{bottom:calc(var(--nbh) + 18p
 .gbar{height:8px;border-radius:4px;background:var(--acbg);margin:8px 0 6px;overflow:hidden}
 .gbar i{display:block;height:100%;background:var(--ok);border-radius:4px}
 .gc .g1{font-size:13px;margin-top:4px;line-height:1.35}.gc .g1 b{font-weight:700}
-.gc .gpt{margin-top:6px}.gc .gpr{display:grid;grid-template-columns:82px 1fr .9fr 1.15fr;gap:4px;align-items:start;padding:5px 0;border-top:1px solid var(--bd);font-size:13px}.gc .gpr.gph{border-top:0;padding:0 0 2px;font-size:11.5px;color:var(--mu)}.gc .gpr>span:not(:first-child){text-align:right}.gc .gpr .gpl{color:var(--tx);font-weight:600;font-size:12.5px;white-space:nowrap}.gc .gpr b{display:block;font-weight:700}.gc .gpr small{display:block;font-size:11px;color:var(--mu)}.gc .gpr.gpd{opacity:.82}.gc .gpr.gpd .gpl{font-weight:500}.gc .gnt{font-size:11.5px;color:var(--mu);margin-top:3px;line-height:1.35}
+.gc .gpt{margin-top:6px}.gc .gpr{display:grid;grid-template-columns:78px 1.35fr .9fr 1.1fr;gap:4px;align-items:start;padding:5px 0;border-top:1px solid var(--bd);font-size:13px}.gc .gpr.gph{border-top:0;padding:0 0 2px;font-size:11.5px;color:var(--mu)}.gc .gpr>span:not(:first-child){text-align:right}.gc .gpr .gpl{color:var(--tx);font-weight:600;font-size:12.5px;white-space:nowrap}.gc .gpr b{font-weight:700}.gc .gpr small{font-size:11px;color:var(--tx);opacity:.65;margin-left:4px}.gc .gpr.gpd{opacity:.82}.gc .gnt{font-size:12px;color:var(--tx);opacity:.7;margin-top:3px;line-height:1.35}.gc .gtd{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px}.gc .gtd span{font-size:14px;font-weight:600}.gc .gtd b{font-size:20px;color:var(--ac)}
 .gl2{color:var(--lo);font-weight:700}.gok{color:var(--ok);font-weight:700}.gno{color:var(--no);font-weight:700}
 .gc .gb2{display:block;width:100%;margin-top:8px}
 .cd.nghi{background:repeating-linear-gradient(135deg,transparent 0 5px,var(--bd) 5px 6px)}
@@ -561,7 +561,7 @@ body .updb{bottom:calc(var(--nbh) + 12px)}body .tst{bottom:calc(var(--nbh) + 18p
 <div class="cr col"><div class="nvh"><div class="cl"><div class="ct">Thứ tự menu</div><div class="cs">Giữ rồi kéo lên xuống để đổi chỗ</div></div><button type="button" class="b" id="nvr">Mặc định</button></div><div id="nvl"></div></div>
 <div class="cr"><div class="cl"><div class="ct">Sao lưu đơn hàng</div><div class="cs" id="cfgb"></div></div><div class="b" id="cbk">Sao lưu</div></div>
 <div class="cr"><div class="cl"><div class="ct">Mở không cần mạng</div><div class="cs kst" id="offs">Đang kiểm tra…</div></div><div class="b" id="offb">Tải lại</div></div>
-<div class="kver" id="kver">Phiên bản v241 · 05/12/2026</div>
+<div class="kver" id="kver">Phiên bản v242 · 05/12/2026</div>
 </div>
 <div class="pgt" id="stt">Tra tồn kho</div>
 <div class="bar"><input type="search" id="q" placeholder="Mã hoặc tên, vd: dg ro 650 kẹp" autocomplete="off"><button type="button" id="bkord">← Ghi đơn</button></div>
@@ -2659,11 +2659,13 @@ function trDlg(after){
 var calMk="",calUndo=null,calUT=0;
 /* Lịch tháng trong trang Doanh số: ngày làm việc còn lại, doanh số từng ngày, chạm ngày sắp tới để đặt nghỉ (đồng bộ qua GL.off) */
 /* khung "Còn N ngày làm việc" của tháng hiện tại (đặt cạnh phần chỉ tiêu) */
-function calBan(mk){
+function calBan(mk,pos,tot){
   var td=dkey(new Date()),first=mk+"-01",end=monthEnd(mk),left=[],k;
   if(td<=end){for(k=(td>first?td:first);k<=end;k=addDays(k,1))if(!isOff(k))left.push(+k.slice(8))}
   if(td<first)return '<div class="mrem"><b>Có '+wdCount(first,end)+' ngày làm việc</b></div>';
   if(td>end)return '<div class="mrem"><b>Tháng này có '+wdCount(first,end)+' ngày làm việc</b></div>';
+  if(left.length&&pos>0&&tot>0){var inc=left[0]===+td.slice(8),dl=left.length>7?'Còn '+left.length+' ngày'+(inc?' (gồm hôm nay)':'')+' · đến '+left[left.length-1]+'/'+(+mk.slice(5)):'Còn '+left.length+' ngày'+(inc?' (gồm hôm nay)':'')+': '+left.join(" · ");
+    return '<div class="mrem"><b>'+(isOff(td)?'Hôm nay nghỉ':'Ngày làm việc '+pos+'/'+tot)+'</b><small>'+dl+'</small></div>'}
   return '<div class="mrem"><b>'+(left.length?'Còn '+left.length+' ngày làm việc':'Hết ngày làm việc trong tháng')+'</b>'+(left.length?'<small>'+(left.length>7?(left[0]===+td.slice(8)?'gồm hôm nay · ':'')+'đến '+left[left.length-1]+'/'+(+mk.slice(5)):left.join(" · ")+(left[0]===+td.slice(8)?' · gồm hôm nay':''))+'</small>':'')+'</div>';
 }
 function calHtml(mk,R,pre){
@@ -2708,7 +2710,7 @@ function goalHtml(rg,a,R){
   if(rg!=="m"&&rg!=="p")return "";
   var mk=a.slice(0,7),goal=+GL.g[mk]||0,mn=+mk.slice(5);
   if(!(goal>0))return rg==="m"?'<div class="gc"><button type="button" class="bt2 gb2" data-a="gset" style="margin-top:0">🎯 Đặt mục tiêu tháng '+mn+'</button></div>':"";
-  var pre=GB==="pre",ach=pre?R.amt:R.amt-bpTot(R.bl),pct=ach/goal*100,short=goal-ach,tctx=null;
+  var pre=GB==="pre",ach=pre?R.amt:R.amt-bpTot(R.bl),pct=ach/goal*100,short=goal-ach,tctx=null,banDone=false;
   var h='<div class="gc"><div class="gh"><span>🎯 Mục tiêu tháng '+mn+'</span><b>'+money(goal)+'</b><button type="button" class="gl" data-a="gset">Sửa</button></div><div class="gbar"><i style="width:'+Math.max(0,Math.min(100,pct)).toFixed(1)+'%"></i></div><div class="g1">Đã đạt <b>'+money(ach)+'</b> ('+(Math.round(pct*10)/10).toString().replace(".",",")+'%)'+(R.bl>0?' <span class="gm">· '+(pre?'trước':'sau')+' bù lỗ</span>':'')+'§T§</div>';
   if(R.bl>0)h+='<div class="gsw"><span>Tính theo</span><button type="button" data-a="gbase" data-v="post"'+(pre?'':' class="on"')+'>Sau bù lỗ</button><button type="button" data-a="gbase" data-v="pre"'+(pre?' class="on"':'')+'>Trước bù lỗ</button></div>';
   if(short<=0)h+='<div class="g1 gok">✓ '+(ach>goal?'Đã đạt, vượt '+money(ach-goal):'Đã đạt đúng mục tiêu')+'</div>';
@@ -2721,14 +2723,20 @@ function goalHtml(rg,a,R){
     if(wdLeft<=0)h+='<div class="g1 gno">Hết ngày làm việc trong tháng, còn thiếu '+money(short)+'</div>';
     else{
       var tOff=isOff(td),per=(tOff?short:goal-achB)/wdLeft;tctx={base:tOff?ach:achB,n:wdLeft};
-      h=h.replace("§T§",", thiếu <b>"+money(short)+"</b>");h+='<div class="gsp"></div><div class="g1"><b>'+(tOff?'Hôm nay nghỉ':'Ngày làm việc '+(wdBef+1)+'/'+wdTot)+'</b></div>'+paceHtml(goal,tOff?ach:achB,ach,wdBef,tOff?wdBef:wdBef+1,wdTot)+(tOff?'<div class="g1">Cần <b>'+mshort(per)+'</b>/ngày</div><div class="gnt">'+mshort(per)+' = phần còn thiếu của tháng chia đều cho '+wdLeft+' ngày làm việc còn lại</div>':'');
-      if(!tOff){var need=per-tAmt;h+='<div class="g1">'+(need>0?'Hôm nay: đã bán '+(tAmt>0?mshort(tAmt):'0đ')+' / cần bán <b>'+mshort(per)+'</b>/ngày'+(tAmt>0?' · còn thiếu <b>'+mshort(need)+'</b>':''):'<span class="gok">✓ Hôm nay đủ chỉ tiêu: bán '+money(tAmt)+' / '+money(per)+'</span>')+'</div>'+(need>0?'<div class="gnt">'+mshort(per)+' = phần còn thiếu của tháng chia đều cho '+wdLeft+' ngày làm việc còn lại</div>':'')}
+      h=h.replace("§T§",", thiếu <b>"+money(short)+"</b>");banDone=true;
+      var HT=mshort(per)+' = phần còn thiếu của tháng chia đều theo ngày còn lại';
+      h+='<div class="gsp"></div>'+(rg==="m"?calBan(mk,wdBef+1,wdTot):'');
+      if(tOff)h+='<div class="g1">Cần bán <b>'+mshort(per)+'</b>/ngày</div><div class="gnt">'+HT+'</div>';
+      else{var need=per-tAmt;
+        if(need>0)h+='<div class="gtd"><span>Hôm nay còn cần bán</span><b>'+mshort(need)+'</b></div><div class="gnt">Đã bán '+(tAmt>0?mshort(tAmt):'0đ')+' / cần bán '+mshort(per)+(wdLeft>1?'/ngày · '+HT:' hôm nay')+'</div>';
+        else h+='<div class="g1"><span class="gok">✓ Hôm nay đủ chỉ tiêu: bán '+money(tAmt)+' / '+money(per)+'</span></div>'}
+      h+=paceHtml(goal,tOff?ach:achB,ach,wdBef,tOff?wdBef:wdBef+1,wdTot);
     }
   }
   h=h.replace("§T§","");
   if(rg==="m"&&!tctx){var td2=dkey(new Date()),e2=monthEnd(mk),n2=td2<=e2?wdCount(td2,e2):0;
     if(n2>0){var t2=0;R.byDay.forEach(function(x){if(x.k===td2)t2=pre?x.amt:x.amt-bpTot(x.bl)});tctx={base:isOff(td2)?ach:ach-t2,n:n2}}}
-  if(rg==="m")h+=calBan(mk)+calHtml(mk,R,pre);
+  if(rg==="m")h+=(banDone?'':calBan(mk))+calHtml(mk,R,pre);
   h+=tierHtml(goal,ach,tctx);
   if(R.np)h+='<div class="kw">⚠ Còn '+R.np+' dòng chưa tính được giá nên số đạt có thể thấp hơn thật.</div>';
   return h+'</div>';
